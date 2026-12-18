@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{ex}[thm]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Sh}{\operatorname{Sh}}
+\newcommand{\Core}{\operatorname{Core}}
+\newcommand{\pos}[1]{[#1]_+}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Coalitional Stability, Core Phase Transitions, and Verification Equilibria in Federated Compute Pools}
+\author{Ronak Patel\\Avon Labs}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a pool profit from every disjoint merger and still lose a subgroup under every transfer scheme? For a directed-pair scale gain and ordered-triple communication cost we obtain three distinct critical gains. In units of the congestion coefficient times the number of possible third ranks, they are $3/2$ for superadditivity, $2$ for the core and $3$ for convexity. In a synchronous pool with two fast workers and one slow worker the core appears before the Shapley value becomes stable. Within this gap, the Shapley deficit plus four thirds of the nucleolus margin equals one third of the mixed-pair surplus. A separate memory-quota model yields an exact least-core deficit and a veto criterion. Finally, we price a committed audit against the same departure constraint and derive a collateral floor. Simultaneous costly inspection yields a different prediction, with positive shirking. We give kernel-checked algebraic and finite-game results and independent exact finite checks.
+\end{abstract}
+
+\section{Introduction}
+A training run can fit in pooled memory and still fail to hold its suppliers together. A subset of workers can take its own job, avoid a synchronization barrier, or retain enough memory to load the same model. We measure these outside options on a common horizon. A unit of transferable value represents the net return from a completed computation. Payments within a pool redistribute that return.
+
+Three questions motivate the analysis. How much scale gain compensates for the ability of overlapping groups to leave? When does a rule based on average marginal contributions give too little to the fastest pair? How much surplus can a coordinator spend on verification before that pair leaves? We answer each question in a specified production model. The link between them is a system of coalition inequalities. In particular, the last question uses the very same fast-pair inequality that limits the Shapley rule.
+
+The models separate three engineering mechanisms. Counting distinct communication partners creates a cubic congestion term. A common completion barrier makes a slow rank pivotal for throughput. A memory threshold makes a rank indispensable only if its removal prevents loading the model. The examples are normalized experiments, without measured bandwidth, hardware prices or throughput estimates.
+
+\section{Related Work}
+Shapley's marginal-contribution rule averages across orders of admission \cite{value}. Balancedness connects overlapping coalition claims to the budget of the grand coalition \cite{balanced}. We use the obstruction direction of the Bondareva--Shapley theorem. Shapley's convex-game theorem supplies the classical inclusion benchmark \cite{convex}. Schmeidler's nucleolus orders coalition excesses lexicographically \cite{nuc}. We exploit that ordering directly when the first minimization leaves a segment of efficient transfers.
+
+The inspection game belongs to the family reviewed by Avenhaus, von Stengel and Zamir \cite{inspection}. The distinction between a committed policy and a costly best response matters here because the coordinator must pay for every realized check. Work on tensor and pipeline parallelism documents the importance of memory limits and communication placement in distributed training \cite{mega,parallel}. Our ordered-triple term is a reduced-form contention assumption. We derive no complexity law for a particular collective implementation. The contributions studied here concern the thresholds under these primitives, rather than priority claims for the underlying solution concepts.
+
+\section{Federated Compute Pool Cooperative Model}
+Let $N$ be a finite set of nodes, $n=|N|$. A transferable-utility game assigns $v(S)$ to each $S\subseteq N$, with $v(\varnothing)=0$. Write $C(S)=\sum_{i\in S}c_i$ and $x(S)=\sum_{i\in S}x_i$. A useful production template with $k=|S|$ is
+\[
+ v(S)=C(S)+\alpha C(S)^2-\beta_0 k(k-1)-H(S).
+\]
+Here $H$ is a separately specified barrier or contention loss. For equal capacity $c_0$ and $H(S)=b k(k-1)(k-2)$, collecting terms gives the symmetric model below with $c=c_0+\alpha c_0^2$ and $a=\alpha c_0^2-\beta_0$. Thus the net pair gain may be negative. We also study discrete production schedules separately. Subtracting additive standalone returns from both the allocation and game preserves every coalition slack by cancellation.
+
+Efficiency requires $x(N)=v(N)$. An imputation also satisfies $x_i\ge v(\{i\})$. Define the excess $e_S=v(S)-x(S)$. The $\eps$-core requires efficiency and $e_S\le\eps$ for every subset, including the empty and full sets. Its smallest feasible $\eps$ is the least-core deficit. At zero one obtains the core. A positive deficit measures uniform relaxation per constraint. An external addition to the grand budget generally has different units. For the nucleolus we sort excesses of nonempty proper subsets in descending order and minimize lexicographically. On efficient vectors this gives the prenucleolus. When a core exists, the optimal vector belongs to it and the imputation restriction gives the same answer.
+
+\begin{prop}[Budget tests]\label{budget}
+Core payments are imputations. Supermodularity,
+$v(S)+v(T)\le v(S\cup T)+v(S\cap T)$, implies superadditivity on disjoint sets. For nonnegative weights satisfying $\sum_{S\ni i}w_S=1$ at every node,
+\[
+ \sum_S w_S v(S)\le v(N)+\eps\sum_S w_S
+\]
+is necessary for $\eps$-stability. Strict violation at zero certifies an empty core. If an overhead schedule $f$ admits charges $t(N)=f(N)$ and $t(S)\ge f(S)$ for every subset, every $\eps$-stable $x$ for $v-f$ lifts to $x+t$ for $v$.
+\end{prop}
+\begin{proof}
+Use singleton constraints and the empty intersection respectively. Interchange the sums in $\sum_S w_S x(S)$ to obtain $x(N)$. Weighting the inequalities gives the bound. For the last assertion add $t(S)$ to $x(S)+\eps\ge v(S)-f(S)$. A cost charged only to the grand federation admits any nonnegative split of the cost. Arbitrary increases in outside costs need not shrink the feasible region.
+\end{proof}
+
+\begin{prop}[Size reduction]\label{size}
+For $v(S)=F(|S|)$ and $nr=F(n)$, the $\eps$-core is nonempty exactly when $F(m)\le mr+\eps$ for all $0\le m\le n$. Equal pay then works. If an interior size $0<m<n$ binds, every feasible payment equals $r$ on $N$.
+\end{prop}
+\begin{proof}
+From any team paid at most its size times $r$, repeatedly remove a highest-paid member. If that payment is below $r$, all remaining payments are already below $r$. Otherwise the bound persists by subtraction. This produces a team of size $m$ paid at most $mr$. The converse follows by summing equal payments. If some payment exceeds $r$, deleting that member gives a strictly lower average, and the same construction contradicts a tight interior constraint.
+\end{proof}
+
+\section{Sharp Phase Transitions for Superadditivity, Convexity \& Core}
+\subsection{Directed pairs and contention}
+For $n\ge2$ and $b\ge0$ define
+\[
+ F(k)=k\rho(k),\qquad \rho(k)=c+(k-1)\{a-b(k-2)\},\qquad h=b(n-2).
+\]
+Each directed link has a potential sharding gain and each other rank can impose additional contention on that link. Counting ordered triples preserves a separate parameter for this externality. Tasks are indivisible within the horizon. A group cannot automatically execute a partition of its tasks at no cost.
+
+\begin{thm}[Four tests]\label{phase}
+All disjoint mergers weakly lose value exactly for $a\le0$. The game is superadditive exactly for $2a\ge3h$, has a nonempty core exactly for $a\ge2h$, and is convex exactly for $a\ge3h$.
+\end{thm}
+\begin{proof}
+For new blocks of sizes $i,j$ and a common base of size $k$, expansion gives
+\begin{align*}
+ F(i+j)-F(i)-F(j)&=ij\{2a-3b(i+j-2)\},\\
+ F(k+i+j)+F(k)-F(k+i)-F(k+j)&=ij\{2a-3b(2k+i+j-2)\},\\
+ \rho(n)-\rho(m)&=(n-m)\{a-b(n+m-3)\}.
+\end{align*}
+For the first test choose two singletons, and for the second fill the pool. Both extrema are attained by integer sizes even if the merger test allows real blocks of size at least one. For convexity use $k=|S\cap T|$ and the two differences. If both differences are positive, $2k+i+j-2\le2(n-2)$, with equality for two distinct one-member deletions from $N$. A zero difference gives equality. Finally Proposition~\ref{size} at zero compares rates. Among $1\le m<n$ the tightest sign test occurs at $n-1$.
+\end{proof}
+For $h>0$, $0<a<3h/2$ permits both profitable and unprofitable mergers. The interval $3h/2\le a<2h$ is superadditive with an empty core. Indeed, giving every one-member deletion weight $1/(n-1)$ balances the nodes while claiming $n\rho(n-1)>F(n)$. On $2h\le a<3h$ equal pay is stable despite failure of convexity. When $h=0$ the three positive thresholds coincide at zero.
+
+\subsection{Barrier synchronization}
+There are two fast ranks and one edge rank. After subtracting standalone values, singleton values vanish. The fast pair earns $a$, either mixed pair earns $b$, and the full team earns
+\[
+ g=rD-f,\qquad r=s_{\rm edge}/s_{\rm whale},\qquad D>0 .
+\]
+Here $D$ is the full-speed sharded return and $f$ collects the fixed costs and displaced solo returns. The edge sets the clock in the three-way run. Pair values represent separately optimized fallback jobs. In particular we hold $b$ fixed during the speed experiment. The six proper slacks of an efficient vector $x+y+z=g$ are
+\[
+ x,\quad y,\quad z,\quad x+y-a,\quad x+z-b,\quad y+z-b .
+\]
+We use these six coordinates directly in the formal model.
+
+\begin{thm}[Exclusion]\label{speed}
+For $a\ge0$ the core exists exactly if $g\ge a$, $g\ge b$ and $2g\ge a+2b$. Under $0\le2b\le a$ this reduces to
+\[
+                       r\ge (a+f)/D .
+\]
+Below this ratio every efficient vector with $z\ge0$ is blocked by the fast pair.
+\end{thm}
+\begin{proof}
+Add each pair constraint to its complementary singleton constraint, then sum the three pair constraints. Conversely $(a/2,a/2,g-a)$ meets every inequality. In the dominant-pair regime only $g\ge a$ remains. If $g<a$ then $x+y=g-z<a$ whenever $z\ge0$. The unrestricted efficient vector $(a,0,g-a)$ evades that pair but is blocked by the edge singleton.
+\end{proof}
+The cutoff can exceed the largest physically allowed speed ratio. This indicates exclusion throughout the feasible speed range.
+
+\subsection{Model unlock}
+Let capacities $p_i\ge0$ be usable device memory. An attainable positive threshold $t$ earns a bonus $U>0$ once $\sum_{i\in S}p_i\ge t$, and zero otherwise. Call such a team winning. A veto node belongs to every winning team. Equivalently, removing it from $N$ leaves insufficient memory.
+
+\begin{thm}[Unlock and deficit]\label{quota}
+A core exists exactly when a veto node exists. With equal capacity $p>0$ put $m=\lceil t/p\rceil\le n$. Then
+\[
+             \eps^*=U(1-m/n),\qquad \Core\ne\varnothing\ \Longleftrightarrow\ m=n .
+\]
+More generally, suppose winning teams support balanced weights of total mass $K>0$, and a nonnegative split of $U$ pays every winning team at least $U/K$. Then $\eps^*=U-U/K$.
+\end{thm}
+\begin{proof}
+Nonnegative payments sum to $U$. Any positively paid node omitted by a winning team leaves it less than $U$. Conversely concentrate the bonus on a veto node. For a quota use Proposition~\ref{size}. The smallest winning size has the largest excess under equal pay. The general lower bound follows from Proposition~\ref{budget}, and the split attains it since losers have nonpositive excess.
+\end{proof}
+The quota result includes a threshold strictly between multiples of capacity. It is the number of nodes needed that matters. For unequal capacities the last formula is a certificate requiring both inputs. It does not assume every winning family itself admits balanced weights.
+
+\section{Shapley Value, Nucleolus \& Core-Inclusion Boundaries}
+\begin{thm}[Marginal payments]\label{marg}
+For a normalized convex game every average of a nonempty finite list of order-marginal vectors lies in the core. In particular this holds for the Shapley value. For an anonymous game the Shapley payment is $F(n)/n$, and for the symmetric contention game its inclusion threshold is exactly $a=2h$.
+\end{thm}
+\begin{proof}
+Remove the last entrant $i$ with predecessor set $S$. Efficiency telescopes. A team $T$ containing $i$ is paid at least $v(T\setminus\{i\})+v(S\cup\{i\})-v(S)$ by induction. Supermodularity bounds this below by $v(T)$. Other teams inherit the induction bound. Average the inequalities over the orders. Under anonymity a uniform order puts the node at each rank with probability $1/n$, so the mean telescopes. Apply Theorem~\ref{phase}.
+\end{proof}
+The anonymous nucleolus is also equal pay. For $n\ge2$ choose a size maximizing $F(m)-mF(n)/n$ over $1\le m<n$. The deletion argument of Proposition~\ref{size} gives optimality for the proper constraints alone and its tight-size argument gives uniqueness. This applies to the equal-memory quota even when its core is empty, using the prenucleolus convention if imputations do not exist.
+
+\begin{thm}[Average contribution versus departure]\label{share}
+In the barrier game each fast worker and the edge receive respectively
+\[
+ W=g/3+(a-b)/6,\qquad E=(g-a+b)/3.
+\]
+For $a,b\ge0$ the convexity tests are $g\ge a+b$ and $g\ge2b$. They suffice for Shapley inclusion. For $0\le2b\le a$ inclusion is equivalent to $g\ge a+b/2$. Throughout the core region $g\ge a$ the smallest nonnegative Shapley relaxation is
+\[
+                \delta_{\Sh}=\pos{(2a+b-2g)/3}\le b/3 .
+\]
+\end{thm}
+\begin{proof}
+With incident pair values $u,v$ and opposite value $w$, the six orders contribute two zeros, $u,v$ and twice $g-w$. Substitute the pair values. Convexity compares the two overlapping pairs at each singleton, together with nonnegative pair gains. Direct substitution in the six constraints proves inclusion. In the dominant-pair regime with $g\ge a$, singleton and mixed-pair slacks are nonnegative, leaving $a-2W$ as the only possible violation. If $g<a$ the core is empty.
+\end{proof}
+
+\begin{thm}[Lexicographic allocation]\label{nu}
+For $0\le2b\le a\le g$ the nucleolus and its minimum proper slack $d$ are
+\[
+ (x,y,z;d)=
+ \begin{cases}
+ ((g+a)/4,(g+a)/4,(g-a)/2;\,(g-a)/2),&g\le3a,\\
+ (g/3,g/3,g/3;\,g/3),&g\ge3a .
+ \end{cases}
+\]
+For $a<g<a+b/2$ the nucleolus is strictly stable, the fast pair blocks Shapley, and $\delta_{\Sh}+\tfrac43 d=b/3$. The upper bound $b/3$ is attained at $g=a$.
+\end{thm}
+\begin{proof}
+A common slack $d$ is at most $(g-a)/2$ by adding the edge and fast-pair inequalities, at most $g/3$ by the singletons and at most $(2g-a-2b)/3$ by the pairs. The displayed payments attain the smaller of the first two bounds. In the upper regime the singleton sum forces all three payments. In the lower regime equality fixes $z=d$ and $x+y=g-d$. Two slacks are now constant. The remaining four are $x,y,x+k,y+k$ with $k=z-b$. Their minimum is $\min(x,y)+\min(0,k)$ and has a unique maximizer at $x=y$. Thus the second stage resolves the tie, including at the endpoints. Substitution gives the deficit identity.
+\end{proof}
+
+\begin{prop}[Asymmetric unlock]\label{star}
+Suppose only the two pairs containing the edge and the full pool win. The nucleolus is $(0,0,U)$ and the Shapley vector is $(U/6,U/6,2U/3)$. Either winning pair has excess $U/6$ under Shapley.
+\end{prop}
+\begin{proof}
+Set $(a,b,g)=(0,U,U)$. Both winning constraints force the omitted worker to receive at most zero, while singletons require nonnegative payments. Apply the order formula above.
+\end{proof}
+
+\section{Strategic Free-Riding \& Verification-Adjusted Core Equilibria}
+One external edge task must be checked in the full pool. Smaller fallback jobs use trusted local execution. Let $R$ be the reward, $B$ the escrow, $T=R+B>0$ the amount at risk, $e>0$ honest effort cost, $v_c>0$ cost per inspection and $q$ its probability. Detection is perfect conditional on inspection. Honest and forged expected payoffs are
+\[
+ u_H=R-e,\qquad u_F=(1-q)R-qB,\qquad u_F-u_H=e-qT .
+\]
+The cooperative budget already nets honest effort. Escrow is returned to honest workers and ties up capital at zero modeled cost. We hold the incentive contract fixed during the subsequent division of transferable returns.
+
+\begin{prop}[Committed verification]\label{ic}
+Honesty is a best response exactly for $q\ge q^*=e/T$, uniquely so for $q>q^*$. A weakly incentive-compatible policy exists exactly for $T\ge e$. Its minimum expected verification overhead is $V^*(N)=v_c e/T$, with $V^*(S)=0$ on proper subsets in this deployment.
+\end{prop}
+\begin{proof}
+Divide the payoff gap by the positive amount at risk. The feasible interval ends at one and audit expenditure increases with $q$.
+\end{proof}
+An honest outcome at equality uses honest tie-breaking. The commitment can be sustained by a scheduler that draws the checks independently of the realized report. This is an institutional assumption.
+
+\begin{thm}[Simultaneous inspection]\label{nash}
+Let $p$ be the probability of shirking. Suppose inspection averts a loss $L>v_c$ on a forgery, so its expected gain over skipping is $pL-v_c$. Equilibria are precisely
+\[
+\begin{array}{c|c}
+\text{condition}&(p,q)\\ \hline
+T>e &(v_c/L,e/T)\\
+T=e &[v_c/L,1]\times\{1\}\\
+T<e &(1,1).
+\end{array}
+\]
+No equilibrium with $p=0$ exists for positive effort and inspection costs.
+\end{thm}
+\begin{proof}
+When $T>e$, $pL<v_c$ forces $q=0$ and hence $p=1$, a contradiction. The opposite strict inequality forces $q=1$ and hence $p=0$, another contradiction. Both sides must be indifferent. At $T=e$, any $q<1$ forces forgery and full inspection. At $q=1$ the worker is indifferent and the inspector must weakly prefer inspection. For $T<e$ forgery strictly dominates. Finally an honest worker would induce zero inspection and then prefer forgery.
+\end{proof}
+In particular, a fixed rate below $q^*$ makes forgery strictly optimal. Randomization by both parties arises when neither can profitably move off the indifference conditions.
+
+\begin{thm}[Escrow and departure]\label{bond}
+In the dominant-pair regime set $s=g-a$. After the minimum committed inspection, the core exists exactly when $s\ge v_c e/T$. Positive overhead strictly shrinks the feasible set of grand values. For $R>0$, $s>0$ the smallest nonnegative escrow compatible with weak honesty and a core is
+\[
+ B_{\min}=\max\{0,\ e-R,\ v_c e/s-R\}.
+\]
+At fixed $T\ge e$ the joint objective is impossible exactly for $v_c>sT/e$. Strict honesty with a core is attainable exactly for $T>e$ and $v_c e/T<s$.
+\end{thm}
+\begin{proof}
+Replace $g$ by $g-V^*(N)$ in Theorem~\ref{speed}. The original boundary $g=a$ witnesses strict contraction. Feasibility requires both $T\ge e$ and $sT\ge v_c e$. Solve for $B$, or for $v_c$ at fixed $T$. For strict honesty choose $q=\min(1,s/v_c)$ if it exceeds $e/T$. Conversely any strictly deterring feasible rate implies both strict inequalities.
+\end{proof}
+At $s\le0$ no finite positive-cost policy can meet both requirements. Only with full inspection forced, as at $T=e$, does the raw price ceiling equal the surplus. If the audit is cheap enough to fund a core, it may still destabilize Shapley. Theorem~\ref{share} applied to the adjusted value requires the extra allowance $b/2$ above the pair claim.
+
+\section{Worked Quantitative Examples \& Phase Regimes}
+\begin{ex}[Merger sweep]\label{xs}
+Take $n=4,c=10,b=1$. The following tests use weak inequalities throughout.
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$a$ & Diagnostic\\\midrule
+$-1,0$ & All mergers weakly lose, with singleton ties at zero\\
+$2$ & Some gains, failure of superadditivity\\
+$3$ & Superadditive, empty core\\
+$4$ & First stable point\\
+$5$ & Stable but nonconvex\\
+$6$ & First convex point\\\bottomrule
+\end{tabular}
+\end{center}
+\end{ex}
+\begin{ex}[Speed sweep]\label{xg}
+Fix $a=4,b=2,D=10,f=2$. A change of clock alone crosses three distinct thresholds.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$r$ & $g$ & Core exists & Shapley stable & Convex\\\midrule
+$1/2$ & $3$ & no & no & no\\
+$3/5$ & $4$ & yes & no & no\\
+$13/20$ & $9/2$ & yes & no & no\\
+$7/10$ & $5$ & yes & yes & no\\
+$4/5$ & $6$ & yes & yes & yes\\\bottomrule
+\end{tabular}
+\end{center}
+\end{ex}
+\begin{ex}[Slack versus contribution]\label{xx}
+At $g=9/2$, Shapley pays $(11/6,11/6,5/6)$ and the pair lacks $1/3$. The nucleolus pays $(17/8,17/8,1/4)$ with minimum slack $1/4$. At $g=4$ the Shapley shortfall reaches $2/3$. At $g=12$ both nucleolus branches give equal payments of $4$.
+\end{ex}
+\begin{ex}[Memory]\label{xu}
+For four equal nodes and $U=8$, moving the required count from three to four changes the deficit from $2$ to $0$. In the asymmetric winning pattern of Proposition~\ref{star}, $U=6$ gives Shapley payments $(1,1,4)$ and nucleolus payments $(0,0,6)$.
+\end{ex}
+\begin{ex}[Inspection]\label{xi}
+At $e=2,L=6,v_c=3$, stakes $T=4,1,2$ respectively admit equilibria $(1/2,1/2),(1,1),(3/4,1)$. With $R=1,B=3$, committed rates $1/4,1/2,3/4$ induce strict forgery, indifference and strict honesty respectively.
+\end{ex}
+\begin{ex}[Funding]\label{xb}
+With $(R,e,v_c,s)=(1,2,3,1)$ the floor is $5$. Escrows $4,5,6$ give expected costs $6/5,1,6/7$. At the floor the price $3$ exceeds the surplus and yet the pool can pay for the policy. Raising the price to $4$ breaks feasibility there. For $(1,2,1,2)$ the floor is $1$ and for $(3,2,1,2)$ it is zero.
+\end{ex}
+
+\section{Lean 4 Formalization \& Theorem-to-Declaration Map}
+The namespace is \texttt{FederatedComputeCoalitions}. We use Lean 4.33.1 with Mathlib v4.33.1. Node identifiers are natural numbers and teams are finite sets. The table lists all 65 theorem declarations once. A row cites the result using that proof, including its auxiliary identities. The root module contains the rational witnesses. The audit queries each declaration separately and permits only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+The formal interfaces are important. The anonymous order formula starts with a uniform rank average. The general convex result accepts a nonempty finite list of valid marginal vectors, so all orders are a special case. The three-node model uses the six proper slacks, the reduced convexity tests and the six-order marginal sum. The nucleolus proofs use tight-size uniqueness or fixed first-stage coordinates and the remaining minimum. They do not implement a general sorting algorithm for cooperative games. The inspection equilibrium is expressed as the sign conditions for two affine best responses. The interpretation of rank frequencies, workload scheduling, calibration and tie-breaking is prose. These interfaces avoid claiming a machine-checked model of a particular cluster.
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{.10\linewidth}>{\raggedright\arraybackslash}p{.85\linewidth}@{}}
+\toprule Result & Exact declaration names by module\\\midrule\endhead
+\bottomrule\endfoot
+\multicolumn{2}{l}{\textbf{PoolGame}}\\
+\ref{budget} & \texttt{coreIR, convexSuper, coverIdentity, balancedBound, balancedObstruction, overheadPullback}\\
+\ref{size} & \texttt{cheapSubset, symmetricMinimax}\\
+\ref{marg} & \texttt{marginalCore, convexAverage}\\
+\multicolumn{2}{l}{\textbf{CoreTransitions}}\\
+\ref{phase} & \texttt{merger, crossGain, rateGap, fragmentation, mergeThreshold, syncSuper, syncCore, syncConvex}\\
+\ref{speed} & \texttt{triangleCore, speedBoundary, whaleBlock, unrestrictedEscape}\\
+\ref{quota} & \texttt{vetoPayment, vetoSupport, vetoCriterion, quotaLeast, quotaCore, unlockCertificate}\\
+\multicolumn{2}{l}{\textbf{Allocations}}\\
+\ref{size} & \texttt{tightSize}\\
+\ref{marg} & \texttt{anonymousShapley, syncShapley, convexAnonymous}\\
+\ref{share} & \texttt{tierShapley, convexShare, shareBoundary, shareBlock, deficitFormula}\\
+\ref{nu} & \texttt{marginCeiling, whaleNucleolus, secondStage, largeNucleolus, separation}\\
+\ref{star} & \texttt{starNucleolus, starDeficit}\\
+\multicolumn{2}{l}{\textbf{Verification}}\\
+\ref{ic} & \texttt{incentiveGap, auditMinimum, strictDeterrence, auditCap, minOverhead}\\
+\ref{nash} & \texttt{mixedNash, weakBond, knifeNash, noHonestNash}\\
+\ref{bond} & \texttt{adjustedCore, contraction, jointTest, collateral, costLimit, strictJoint}\\
+\multicolumn{2}{l}{\textbf{Root module}}\\
+\ref{xs} & \texttt{symmetricWitness}\\
+\ref{xg} & \texttt{speedWitness}\\
+\ref{xx} & \texttt{splitWitness}\\
+\ref{xu} & \texttt{quotaWitness}\\
+\ref{xi} & \texttt{inspectionWitness}\\
+\ref{xb} & \texttt{bondWitness}\\
+\end{longtable}
+\endgroup
+
+The independent checker constructs coalition tables, averages permutations and solves the three-worker lexicographic problem by intersecting lines where proper slacks exchange order. Eliminating the edge payment gives affine slacks in the plane. On each ordering cell successive maximizations are linear. The upper level sets of the minimum slack are bounded by singleton constraints and efficiency, so a maximizing vertex can be chosen. The script compares sorted vectors at these vertices using rational arithmetic. For inspection it compares expected payoffs with both pure deviations. These finite tests serve as regression checks.
+
+\section{Discussion \& Limitations}
+A disjoint merger test misses the simultaneous budget pressure of overlapping claims. A fast pair can also have an attractive fallback even when an average-contribution rule credits the edge with a valuable mixed job. The two failures have different remedies. In the first case no efficient transfer works. In the second a change in transfers alone can be sufficient.
+
+The cubic schedule extrapolates poorly once jobs can split freely. Allowing costless partition would require a different characteristic function. The two-tier expressions concern exactly two fast ranks and one edge, with a fixed pair market. A new speed-dependent market for fallback jobs would move several constraints simultaneously. Unequal memory capacities need their actual winning family. A quota inferred from average memory can misidentify veto nodes.
+
+A committed verifier must finance its policy even on the honest path. The mixed equilibrium instead has a positive forgery rate. Comparing their welfare would require specifying damages, recovery on detection and the destination of forfeited escrow. Capital costs, correlated faults, false positives and strategic coalitions of forgers remain outside this model. The thresholds are conditional analytical results, with no empirical claim about production hardware.
+
+\begin{thebibliography}{9}
+\bibitem{value} L. S. Shapley. A value for $n$-person games. In \emph{Contributions to the Theory of Games II}, 307--317, 1953.
+\bibitem{balanced} L. S. Shapley. \href{https://doi.org/10.1002/nav.3800140404}{On balanced sets and cores}. \emph{Naval Research Logistics Quarterly} 14, 453--460, 1967.
+\bibitem{convex} L. S. Shapley. Cores of convex games. \emph{International Journal of Game Theory} 1, 11--26, 1971.
+\bibitem{nuc} D. Schmeidler. \href{https://doi.org/10.1137/0117107}{The nucleolus of a characteristic function game}. \emph{SIAM Journal on Applied Mathematics} 17, 1163--1170, 1969.
+\bibitem{inspection} R. Avenhaus, B. von Stengel and S. Zamir. \href{https://doi.org/10.1016/S1574-0005(02)03014-X}{Inspection games}. In \emph{Handbook of Game Theory with Economic Applications}, vol. 3, chapter 51, 2002.
+\bibitem{mega} M. Shoeybi et al. Megatron-LM. Training multi-billion parameter language models using model parallelism. \href{https://arxiv.org/abs/1909.08053}{arXiv 1909.08053}, 2019.
+\bibitem{parallel} D. Narayanan et al. Efficient large-scale language model training on GPU clusters using Megatron-LM. \href{https://arxiv.org/abs/2104.04473}{arXiv 2104.04473}, 2021.
+\end{thebibliography}
+\end{document}

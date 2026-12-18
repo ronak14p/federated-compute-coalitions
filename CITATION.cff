@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript and accompanying Lean formalization."
+type: software
+title: "Coalitional Stability, Core Phase Transitions, and Verification Equilibria in Federated Compute Pools"
+authors:
+  - family-names: Patel
+    given-names: Ronak
+    affiliation: Avon Labs
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Coalitional Stability, Core Phase Transitions, and Verification Equilibria in Federated Compute Pools"
+  authors:
+    - family-names: Patel
+      given-names: Ronak
+      affiliation: Avon Labs
+  year: 2026
+  month: 12
+  license: CC-BY-4.0
